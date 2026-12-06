@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Club Boss: Football Manager</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,900;1,900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    :root {
+      --font-sport: 'Montserrat', sans-serif;
+      --font-ui: 'Outfit', sans-serif;
+
+      --bg-dark: #040914;
+      --bg-card: rgba(10, 20, 40, 0.88);
+      --bg-card-hover: rgba(16, 32, 64, 0.98);
+      --bg-header: rgba(4, 9, 20, 0.95);
+
+      --gold: #ffc400;
+      --gold-gradient: linear-gradient(135deg, #ffe066 0%, #ffc400 50%, #e07b00 100%);
+      --blue: #0088ff;
+      --cyan: #00d9ff;
+      --green: #00e676;
+      --red: #ff3d71;
+
+      --text-main: #ffffff;
+      --text-muted: #8ea3c4;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-glow: rgba(0, 136, 255, 0.4);
+
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --transition: all 0.25s ease;
+    }
+
+    [data-theme="light"] {
+      --bg-dark: #edf3fa;
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-card-hover: rgba(255, 255, 255, 1);
+      --bg-header: rgba(237, 243, 250, 0.96);
+      --text-main: #0a1424;
+      --text-muted: #566b88;
+      --border: rgba(10, 20, 36, 0.12);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      overflow-x: hidden;
+      line-height: 1.5;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .container { width: 92%; max-width: 1240px; margin: 0 auto; }
+
+    /* ===================================================================
+       ГЕРБ КЛУБА (ФОРМЫ И БАННЕРЫ)
+       =================================================================== */
+    .crest-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: var(--transition);
+    }
+    .shape-shield { clip-path: polygon(0% 0%, 100% 0%, 100% 75%, 50% 100%, 0% 75%); }
+    .shape-circle { border-radius: 50% !important; }
+    .shape-diamond { clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); }
+    .shape-chevron { clip-path: polygon(0% 0%, 100% 0%, 85% 100%, 50% 85%, 15% 100%); }
+    .shape-royal { clip-path: polygon(50% 0%, 100% 25%, 85% 100%, 15% 100%, 0% 25%); }
+
+    .crest-canvas {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .crest-icon-layer { font-size: 1.8rem; z-index: 2; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.7)); }
+
+    .crest-name-banner {
+      position: absolute;
+      font-family: var(--font-sport);
+      font-weight: 900;
+      text-transform: uppercase;
+      font-size: 0.65rem;
+      letter-spacing: 0.5px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.85);
+      padding: 2px 8px;
+      white-space: nowrap;
+      z-index: 4;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+    .banner-center { top: 50%; left: 50%; transform: translate(-50%, -50%) skew(-8deg); box-shadow: 0 4px 10px rgba(0,0,0,0.6); }
+    .banner-bottom { bottom: 6px; left: 50%; transform: translateX(-50%); border-radius: 4px; font-size: 0.6rem; }
+    .banner-top { top: 6px; left: 50%; transform: translateX(-50%); border-radius: 4px; font-size: 0.6rem; }
+
+    /* ===================================================================
+       ФУТБОЛЬНАЯ ФОРМА И ФИШКА ИГРОКА С НОМЕРОМ
+       =================================================================== */
+    .mini-jersey {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.7);
+      transition: transform 0.2s ease;
+      overflow: hidden;
+    }
+    .mini-jersey:hover { transform: scale(1.18); z-index: 10; }
+
+    .jersey-number {
+      position: relative;
+      z-index: 3;
+      font-family: var(--font-sport);
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: #ffffff;
+      text-shadow: 0 0 3px #000, 0 1px 4px #000;
+    }
+
+    /* ===================================================================
+       ШАПКА САЙТА
+       =================================================================== */
+    .header {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 80px;
+      background: var(--bg-header);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+    }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; }
+
+    .brand-section { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+    .nav-stats { display: flex; align-items: center; gap: 12px; }
+    .stat-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 7px 16px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .stat-badge i { color: var(--gold); }
+
+    .btn-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: 900;
+      font-size: 0.85rem;
+      transition: var(--transition);
+    }
+    .btn-circle:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ===================================================================
+       ТАБЫ
+       =================================================================== */
+    .game-arena { padding: 2rem 0 5rem; }
+    .tabs-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 10px 22px;
+      font-family: var(--font-sport);
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(0, 136, 255, 0.4);
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.8rem;
+    }
+
+    .btn-action {
+      padding: 14px 28px;
+      font-family: var(--font-sport);
+      font-size: 0.95rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      background: var(--gold-gradient);
+      color: #050a14;
+      box-shadow: 0 0 20px rgba(255, 196, 0, 0.4);
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn-action:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 30px rgba(255, 196, 0, 0.6); }
+    .btn-action:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ===================================================================
+       1. МАТЧ-ЦЕНТР И ТАБЛО АВТОРОВ ГОЛОВ
+       =================================================================== */
+    .match-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; }
+    .fixture-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .tour-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding: 4px 14px;
+      border-radius: 50px;
+      background: rgba(0, 217, 255, 0.15);
+      color: var(--cyan);
+    }
+
+    .match-clash {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      text-align: center;
+      margin: 1.2rem 0;
+    }
+    .score-board {
+      font-family: var(--font-sport);
+      font-size: 3.4rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: var(--gold);
+      min-width: 120px;
+    }
+
+    /* Блок авторов голов под табло */
+    .scorers-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 0.8rem;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      min-height: 48px;
+    }
+    .scorers-col { display: flex; flex-direction: column; gap: 3px; }
+    .scorers-col.left { text-align: left; }
+    .scorers-col.right { text-align: right; }
+
+    .commentary-list {
+      height: 340px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 1rem;
+      padding-right: 6px;
+    }
+    .comment-item {
+      font-size: 0.88rem;
+      padding: 9px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 6px;
+      border-left: 3px solid var(--blue);
+      animation: slideRight 0.2s ease;
+    }
+    .comment-item.goal { border-left-color: var(--gold); background: rgba(255, 196, 0, 0.15); font-weight: 800; }
+    .comment-item.save { border-left-color: var(--cyan); background: rgba(0, 217, 255, 0.1); }
+    .comment-item.block { border-left-color: var(--green); background: rgba(0, 230, 118, 0.1); }
+    @keyframes slideRight { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+
+    /* ===================================================================
+       2. ТАКТИЧЕСКОЕ ПОЛЕ (11 ИГРОКОВ В ФОРМЕ С НОМЕРАМИ)
+       =================================================================== */
+    .tactics-layout { display: grid; grid-template-columns: 1.15fr 1.25fr; gap: 2rem; }
+
+    .pitch-container {
+      background: radial-gradient(circle at center, #0c2d59 0%, #040e1e 100%);
+      border: 2px solid rgba(0, 136, 255, 0.35);
+      border-radius: var(--radius-lg);
+      height: 560px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(0, 136, 255, 0.25);
+    }
+    .pitch-half-line { position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: rgba(255, 255, 255, 0.15); }
+    .pitch-circle { position: absolute; top: 50%; left: 50%; width: 110px; height: 110px; border: 2px solid rgba(255, 255, 255, 0.15); border-radius: 50%; transform: translate(-50%, -50%); }
+    .penalty-box-bottom { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 220px; height: 85px; border: 2px solid rgba(255, 255, 255, 0.15); border-bottom: none; }
+    .penalty-box-top { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 220px; height: 85px; border: 2px solid rgba(255, 255, 255, 0.15); border-top: none; }
+
+    .player-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 2;
+    }
+    .player-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(4, 9, 20, 0.85);
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-top: 4px;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .squad-table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-size: 0.88rem; }
+    .squad-table th { text-align: left; padding: 8px; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    .squad-table td { padding: 9px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+
+    .swap-btn {
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--blue);
+      background: rgba(0, 136, 255, 0.15);
+      color: var(--cyan);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.75rem;
+      transition: var(--transition);
+    }
+    .swap-btn:hover { background: var(--blue); color: #fff; }
+
+    /* ===================================================================
+       3. ТРАНСФЕРНЫЙ РЫНОК
+       =================================================================== */
+    .market-status-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 1.6rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .market-status-open { border-left: 5px solid var(--green); }
+    .market-status-closed { border-left: 5px solid var(--red); }
+
+    .market-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.2rem;
+    }
+    .market-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: var(--transition);
+    }
+    .market-card:hover { border-color: var(--border-glow); transform: translateY(-3px); }
+
+    .ovr-pill {
+      font-family: var(--font-sport);
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: var(--gold);
+      background: rgba(255, 196, 0, 0.15);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .pos-pill {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(0, 136, 255, 0.2);
+      color: var(--cyan);
+    }
+
+    /* ===================================================================
+       4. МОДАЛЬНОЕ ОКНО РЕДАКТОРА КЛУБА И ФОРМЫ
+       =================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 14, 0.95);
+      backdrop-filter: blur(15px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .modal-window {
+      background: var(--bg-card);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      max-width: 650px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      text-align: center;
+    }
+    .creator-input {
+      width: 100%;
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-family: var(--font-sport);
+      font-size: 1.1rem;
+      margin: 1rem 0;
+      outline: none;
+      text-align: center;
+    }
+    .selector-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin: 14px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .items-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chip-choice {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+      transition: var(--transition);
+    }
+    .chip-choice.active, .chip-choice:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(255, 196, 0, 0.1);
+    }
+    .color-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .color-dot.active { transform: scale(1.2); border-color: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.6); }
+
+    .swap-selector-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 1100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .swap-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      max-width: 480px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================
+       1. КОНСТРУКТОР КЛУБА, 2-ЦВЕТНОГО ГЕРБА И ФОРМЫ КОМАНДЫ
+       =================================================================== -->
+  <div class="modal-overlay" id="clubModal">
+    <div class="modal-window">
+      <!-- Превью герба и формы -->
+      <div style="display: flex; align-items: center; justify-content: center; gap: 24px; margin-bottom: 1rem;">
+        <div id="creatorPreviewCrest" class="crest-wrapper shape-shield" style="width: 90px; height: 105px;">
+          <div class="crest-canvas" id="previewCanvas" style="background: linear-gradient(135deg, #0055ff, #001a4d);">
+            <i class="fa-solid fa-shield-cat crest-icon-layer" id="previewIcon" style="color: #ffc400;"></i>
+            <div class="crest-name-banner banner-center" id="previewBanner">MY CLUB</div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+          <div class="mini-jersey" id="creatorPreviewJersey" style="width: 60px; height: 60px;">
+            <span class="jersey-number" style="font-size: 1.3rem;">10</span>
+          </div>
+          <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">ФОРМА КОМАНДЫ</span>
+        </div>
+      </div>
+
+      <h2 style="font-family: var(--font-sport); text-transform: uppercase;" data-i18n="mTitle">Редактор Клуба, Герба и Формы</h2>
+      <p style="color: var(--text-muted); font-size: 0.85rem;" data-i18n="mSub">Настройте цвета герба, клубную форму и название команды.</p>
+
+      <input type="text" id="clubInput" class="creator-input" value="FC Phoenix" maxlength="16" oninput="updateVisualsPreview()" />
+
+      <!-- ЦВЕТА И СТИЛЬ ФОРМЫ -->
+      <div class="selector-label" data-i18n="lblKitStyle">Стиль футболки:</div>
+      <div class="items-row">
+        <button class="chip-choice active" onclick="setKitPattern('stripes')">Полосы</button>
+        <button class="chip-choice" onclick="setKitPattern('solid')">Классик</button>
+        <button class="chip-choice" onclick="setKitPattern('half')">Половина</button>
+        <button class="chip-choice" onclick="setKitPattern('hoops')">Горизонталь</button>
+      </div>
+
+      <div class="selector-label" data-i18n="lblKitCol1">Основной цвет формы (Цвет 1):</div>
+      <div class="items-row" id="kitColor1Container"></div>
+
+      <div class="selector-label" data-i18n="lblKitCol2">Второй цвет формы (Полосы / Детали):</div>
+      <div class="items-row" id="kitColor2Container"></div>
+
+      <!-- ГЕРБ -->
+      <div class="selector-label" data-i18n="lblShape">Форма щита герба:</div>
+      <div class="items-row">
+        <button class="chip-choice active" onclick="setCrestShape('shape-shield')">Классик</button>
+        <button class="chip-choice" onclick="setCrestShape('shape-circle')">Круг</button>
+        <button class="chip-choice" onclick="setCrestShape('shape-chevron')">Шеврон</button>
+        <button class="chip-choice" onclick="setCrestShape('shape-diamond')">Ромб</button>
+        <button class="chip-choice" onclick="setCrestShape('shape-royal')">Корона</button>
+      </div>
+
+      <div class="selector-label" data-i18n="lblIcon">Символ команды на гербе:</div>
+      <div class="items-row">
+        <button class="chip-choice active" onclick="setCrestIcon('fa-shield-cat')"><i class="fa-solid fa-shield-cat"></i> Лев</button>
+        <button class="chip-choice" onclick="setCrestIcon('fa-feather-pointed')"><i class="fa-solid fa-feather-pointed"></i> Орёл</button>
+        <button class="chip-choice" onclick="setCrestIcon('fa-crown')"><i class="fa-solid fa-crown"></i> Корона</button>
+        <button class="chip-choice" onclick="setCrestIcon('fa-futbol')"><i class="fa-solid fa-futbol"></i> Мяч</button>
+        <button class="chip-choice" onclick="setCrestIcon('fa-bolt')"><i class="fa-solid fa-bolt"></i> Молния</button>
+        <button class="chip-choice" onclick="setCrestIcon('fa-fire')"><i class="fa-solid fa-fire"></i> Огонь</button>
+      </div>
+
+      <button class="btn-action" style="width: 100%; margin-top: 1.5rem;" onclick="saveClubSettings()">
+        <i class="fa-solid fa-check"></i> <span data-i18n="btnApplyClub">Сохранить клуб</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ШАПКА -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand-section" onclick="openClubModal()">
+        <div id="navCrest" class="crest-wrapper shape-shield" style="width: 46px; height: 52px;">
+          <div class="crest-canvas" id="navCanvas">
+            <i class="fa-solid fa-shield-cat crest-icon-layer" id="navIcon" style="font-size: 1.3rem;"></i>
+            <div class="crest-name-banner banner-center" id="navBanner" style="font-size: 0.45rem;">FC</div>
+          </div>
+        </div>
+        <div>
+          <h2 style="font-family: var(--font-sport); font-size: 1.25rem; line-height: 1;" id="navClubName">FC PHOENIX</h2>
+          <span style="font-size: 0.65rem; font-weight: 800; letter-spacing: 2px; color: var(--cyan);">CLUB BOSS</span>
+        </div>
+      </div>
+
+      <div class="nav-stats">
+        <div class="stat-badge">
+          <i class="fa-solid fa-wallet"></i>
+          <span id="statBudget">$10.0M</span>
+        </div>
+        <div class="stat-badge">
+          <i class="fa-solid fa-shield"></i>
+          <span id="statOvr">50 OVR</span>
+        </div>
+        <button class="btn-circle" id="langSwitch">EN</button>
+        <button class="btn-circle" id="themeSwitch"><i class="fa-solid fa-moon"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ОСНОВНОЙ КОНТЕНТ -->
+  <main class="container game-arena">
+    <!-- ТАБЫ -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="switchTab('tabMatch')">
+        <i class="fa-solid fa-futbol"></i> <span data-i18n="tabMatch">Матч-Центр</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('tabTactics')">
+        <i class="fa-solid fa-users-rectangle"></i> <span data-i18n="tabTactics">Состав и Форма (11)</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('tabMarket')">
+        <i class="fa-solid fa-money-bill-transfer"></i> <span data-i18n="tabMarket">Трансферный Рынок</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('tabStadium')">
+        <i class="fa-solid fa-building"></i> <span data-i18n="tabStadium">Стадион</span>
+      </button>
+    </div>
+
+    <!-- 1. МАТЧ-ЦЕНТР -->
+    <div id="tabMatch" class="tab-view active">
+      <div class="match-grid">
+        <div class="card-box" style="text-align: center; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div class="fixture-header">
+              <span class="tour-tag" id="tourNumberLabel">ТУР 1 ИЗ 10</span>
+              <span id="windowStatusMini" style="font-size: 0.85rem; font-weight: 800; color: var(--green);">Летнее окно открыто</span>
+            </div>
+
+            <div class="match-clash">
+              <div>
+                <div id="matchCrest" class="crest-wrapper shape-shield" style="width: 70px; height: 80px; margin: 0 auto 8px;">
+                  <div class="crest-canvas" id="matchCanvas">
+                    <i class="fa-solid fa-shield-cat crest-icon-layer" id="matchIcon"></i>
+                    <div class="crest-name-banner banner-center" id="matchBanner" style="font-size: 0.5rem;">FC</div>
+                  </div>
+                </div>
+                <h3 id="myMatchName" style="font-size: 1.05rem;">MY CLUB</h3>
+                <span id="myMatchOvrLabel" style="font-size: 0.85rem; color: var(--gold); font-weight: 800;">50 OVR</span>
+              </div>
+
+              <div class="score-board" id="scoreDisplay">0 : 0</div>
+
+              <div>
+                <div class="crest-wrapper shape-shield" style="width: 70px; height: 80px; margin: 0 auto 8px;">
+                  <div class="crest-canvas" style="background: linear-gradient(135deg, #700010, #2b0006);">
+                    <i class="fa-solid fa-dragon crest-icon-layer" style="color: #ff3d71;"></i>
+                    <div class="crest-name-banner banner-center" style="font-size: 0.5rem;">RIVALS</div>
+                  </div>
+                </div>
+                <h3 id="rivalClubTitle" style="font-size: 1.05rem;">RED TITANS</h3>
+                <span id="rivalOvrLabel" style="font-size: 0.85rem; color: var(--cyan); font-weight: 800;">52 OVR</span>
+              </div>
+            </div>
+
+            <!-- Табло авторов голов -->
+            <div class="scorers-summary">
+              <div class="scorers-col left" id="homeScorers"></div>
+              <div class="scorers-col right" id="awayScorers"></div>
+            </div>
+
+            <div style="font-family: var(--font-sport); font-size: 1.3rem; color: var(--cyan); margin-bottom: 1rem;" id="matchClock">90'</div>
+          </div>
+
+          <button class="btn-action" id="startMatchBtn" onclick="runSimulatedMatch()">
+            <i class="fa-solid fa-play"></i> <span data-i18n="btnKickoff">СЫГРАТЬ МАТЧ</span>
+          </button>
+        </div>
+
+        <div class="card-box">
+          <h4 style="border-bottom: 1px solid var(--border); padding-bottom: 8px; font-size: 0.95rem;">
+            <i class="fa-solid fa-tower-broadcast"></i> <span data-i18n="liveTitle">ОНЛАЙН РЕПОРТАЖ МАТЧА</span>
+          </h4>
+          <div class="commentary-list" id="matchCommentary">
+            <div class="comment-item" data-i18n="matchIntro">Команды выходят на поле. Результат зависит от рейтинга состава (OVR)!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. СОСТАВ, ТАКТИКА (11 ИГРОКОВ В ФОРМЕ С НОМЕРАМИ) И ЗАМЕНЫ -->
+    <div id="tabTactics" class="tab-view">
+      <div class="tactics-layout">
+        <!-- Поле с игроками в клубной форме -->
+        <div class="pitch-container">
+          <div class="pitch-half-line"></div>
+          <div class="pitch-circle"></div>
+          <div class="penalty-box-top"></div>
+          <div class="penalty-box-bottom"></div>
+
+          <!-- 11 узлов игроков -->
+          <div class="player-node" id="pitchNode1"><div class="mini-jersey" id="pJersey1"><span class="jersey-number">1</span></div><div class="player-tag">Вр</div></div>
+          <div class="player-node" id="pitchNode2"><div class="mini-jersey" id="pJersey2"><span class="jersey-number">2</span></div><div class="player-tag">Защ</div></div>
+          <div class="player-node" id="pitchNode3"><div class="mini-jersey" id="pJersey3"><span class="jersey-number">3</span></div><div class="player-tag">Защ</div></div>
+          <div class="player-node" id="pitchNode4"><div class="mini-jersey" id="pJersey4"><span class="jersey-number">4</span></div><div class="player-tag">Защ</div></div>
+          <div class="player-node" id="pitchNode5"><div class="mini-jersey" id="pJersey5"><span class="jersey-number">5</span></div><div class="player-tag">Защ</div></div>
+          <div class="player-node" id="pitchNode6"><div class="mini-jersey" id="pJersey6"><span class="jersey-number">6</span></div><div class="player-tag">Пз</div></div>
+          <div class="player-node" id="pitchNode7"><div class="mini-jersey" id="pJersey7"><span class="jersey-number">7</span></div><div class="player-tag">Пз</div></div>
+          <div class="player-node" id="pitchNode8"><div class="mini-jersey" id="pJersey8"><span class="jersey-number">8</span></div><div class="player-tag">Пз</div></div>
+          <div class="player-node" id="pitchNode9"><div class="mini-jersey" id="pJersey9"><span class="jersey-number">9</span></div><div class="player-tag">Нап</div></div>
+          <div class="player-node" id="pitchNode10"><div class="mini-jersey" id="pJersey10"><span class="jersey-number">10</span></div><div class="player-tag">Нап</div></div>
+          <div class="player-node" id="pitchNode11"><div class="mini-jersey" id="pJersey11"><span class="jersey-number">11</span></div><div class="player-tag">Нап</div></div>
+        </div>
+
+        <div class="card-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 data-i18n="tacticsForm">Схема игры</h3>
+            <div class="items-row" style="margin: 0;">
+              <button class="chip-choice active" onclick="setFormation('433')">4-3-3</button>
+              <button class="chip-choice" onclick="setFormation('442')">4-4-2</button>
+              <button class="chip-choice" onclick="setFormation('352')">3-5-2</button>
+            </div>
+          </div>
+
+          <h4 style="font-size: 0.95rem; color: var(--gold); margin-top: 1rem;" data-i18n="start11">Стартовый состав (11 игроков):</h4>
+          <table class="squad-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="thName">Игрок</th>
+                <th data-i18n="thPos">Поз</th>
+                <th>OVR</th>
+                <th data-i18n="thAction">Действие</th>
+              </tr>
+            </thead>
+            <tbody id="start11Tbody"></tbody>
+          </table>
+
+          <h4 style="font-size: 0.95rem; color: var(--cyan); margin-top: 1.5rem;" data-i18n="benchTitle">Скамейка запасных:</h4>
+          <table class="squad-table">
+            <thead>
+              <tr>
+                <th data-i18n="thName">Игрок</th>
+                <th data-i18n="thPos">Поз</th>
+                <th>OVR</th>
+                <th data-i18n="thAction">Статус</th>
+              </tr>
+            </thead>
+            <tbody id="benchTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. ТРАНСФЕРНЫЙ РЫНОК -->
+    <div id="tabMarket" class="tab-view">
+      <div class="market-status-box market-status-open" id="marketBoxVisual">
+        <div>
+          <h3 id="marketWindowHeading">ЛЕТНЕЕ ТРАНСФЕРНОЕ ОКНО: ОТКРЫТО</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted);" id="marketWindowSub">
+            Вы можете подписывать новичков. Окно закроется после 3-го тура и вновь откроется зимой (в 7 туре)!
+          </p>
+        </div>
+        <div style="font-family: var(--font-sport); font-size: 1.3rem; color: var(--gold);" id="marketMatchesLeft">
+          3 МАТЧА
+        </div>
+      </div>
+
+      <div class="market-grid" id="marketCardsList"></div>
+    </div>
+
+    <!-- 4. СТАДИОН -->
+    <div id="tabStadium" class="tab-view">
+      <div class="card-box" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center;">
+        <div>
+          <h2 style="font-family: var(--font-sport); margin-bottom: 0.5rem;" id="stadiumHeading">Клубный Стадион</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;" data-i18n="stadSub">
+            Расширяйте арену, чтобы получать стабильный доход от билетов за каждый тур.
+          </p>
+          <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border);">
+            <span data-i18n="stLvl">Уровень трибун:</span>
+            <strong id="stadLvl">1 LVL</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border);">
+            <span data-i18n="stCap">Вместимость:</span>
+            <strong id="stadCap" style="color: var(--gold);">10,000 мест</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+            <span data-i18n="stIncome">Сборы с матча:</span>
+            <strong id="stadIncome" style="color: var(--green);">+$0.6M</strong>
+          </div>
+        </div>
+
+        <div style="text-align: center;">
+          <button class="btn-action" onclick="upgradeClubStadium()" id="upgradeStadBtn">
+            <i class="fa-solid fa-arrow-up"></i> <span data-i18n="btnUpStad">Улучшить ($5.0M)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- МОДАЛКА ЗАМЕНЫ -->
+  <div class="swap-selector-modal" id="swapModal">
+    <div class="swap-card">
+      <h3 style="font-family: var(--font-sport); margin-bottom: 0.5rem;" data-i18n="swapTitle">Сделать замену</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;" id="swapTargetName">Кого заменить: Игрок</p>
+      <div id="swapCandidateList" style="display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto;"></div>
+      <button class="btn-action" style="width: 100%; margin-top: 1rem; background: var(--border); color: #fff;" onclick="closeSwapModal()">Отмена</button>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    const palette = ['#0055ff', '#e6194b', '#ffaa00', '#00b359', '#800080', '#ffffff', '#0b1626', '#ff4d94'];
+
+    // ВЫМЫШЛЕННЫЙ СТАРТОВЫЙ СОСТАВ (СТРОГО 50 OVR В СРЕДНЕМ)
+    const defaultStarters = [
+      { id: 1, num: 1, nameRu: "А. Соколов", nameEn: "A. Sokolov", pos: "GK", ovr: 51 },
+      { id: 2, num: 2, nameRu: "М. Гришин", nameEn: "M. Grishin", pos: "RB", ovr: 50 },
+      { id: 3, num: 3, nameRu: "Л. Белов", nameEn: "L. Belov", pos: "CB", ovr: 49 },
+      { id: 4, num: 4, nameRu: "И. Воронов", nameEn: "I. Voronov", pos: "CB", ovr: 50 },
+      { id: 5, num: 5, nameRu: "К. Лебедев", nameEn: "K. Lebedev", pos: "LB", ovr: 48 },
+      { id: 6, num: 6, nameRu: "Т. Ковалёв", nameEn: "T. Kovalev", pos: "CDM", ovr: 51 },
+      { id: 7, num: 7, nameRu: "Д. Орлов", nameEn: "D. Orlov", pos: "CM", ovr: 50 },
+      { id: 8, num: 8, nameRu: "Р. Зайцев", nameEn: "R. Zaytsev", pos: "CAM", ovr: 52 },
+      { id: 9, num: 9, nameRu: "Н. Морозов", nameEn: "N. Morozov", pos: "RW", ovr: 49 },
+      { id: 10, num: 10, nameRu: "А. Новиков", nameEn: "A. Novikov", pos: "ST", ovr: 52 },
+      { id: 11, num: 11, nameRu: "В. Павлов", nameEn: "V. Pavlov", pos: "LW", ovr: 48 }
+    ];
+
+    // ВЫМЫШЛЕННЫЙ СОПЕРНИК ДЛЯ РЕПОРТАЖА
+    const rivalSquad = [
+      { num: 1, nameRu: "М. Бруни", nameEn: "M. Bruni", pos: "GK" },
+      { num: 4, nameRu: "Х. Бауэр", nameEn: "H. Bauer", pos: "CB" },
+      { num: 8, nameRu: "Э. Ван ден Берг", nameEn: "E. Van den Berg", pos: "CM" },
+      { num: 9, nameRu: "Д. Вучич", nameEn: "D. Vucic", pos: "ST" }
+    ];
+
+    // ТРАНСФЕРНЫЙ РЫНОК
+    const marketSeed = [
+      { id: 101, nameRu: "Даниэль Риос", nameEn: "Daniel Rios", pos: "ST", ovr: 58, price: 2.2, bought: false },
+      { id: 102, nameRu: "Лукас Мюллер", nameEn: "Lucas Muller", pos: "CB", ovr: 57, price: 1.8, bought: false },
+      { id: 103, nameRu: "Эмиль Ларссон", nameEn: "Emil Larsson", pos: "CM", ovr: 59, price: 2.5, bought: false },
+      { id: 104, nameRu: "Маттео Росси", nameEn: "Matteo Rossi", pos: "GK", ovr: 60, price: 2.8, bought: false },
+      { id: 105, nameRu: "Кайл Дженкинс", nameEn: "Kyle Jenkins", pos: "RW", ovr: 62, price: 3.5, bought: false },
+      { id: 106, nameRu: "Антуан Дюбуа", nameEn: "Antoine Dubois", pos: "CAM", ovr: 65, price: 4.8, bought: false },
+      { id: 107, nameRu: "Серхио Гомес", nameEn: "Sergio Gomez", pos: "LB", ovr: 63, price: 3.9, bought: false },
+      { id: 108, nameRu: "Фредрик Хольм", nameEn: "Fredrik Holm", pos: "CDM", ovr: 66, price: 5.5, bought: false },
+      { id: 109, nameRu: "Бруно Сантос", nameEn: "Bruno Santos", pos: "ST", ovr: 70, price: 7.2, bought: false },
+      { id: 110, nameRu: "Якуб Камински", nameEn: "Jakub Kaminski", pos: "LW", ovr: 68, price: 6.4, bought: false },
+      { id: 111, nameRu: "Оскар Вебер", nameEn: "Oscar Weber", pos: "CB", ovr: 72, price: 8.5, bought: false },
+      { id: 112, nameRu: "Алексис Торрес", nameEn: "Alexis Torres", pos: "ST", ovr: 76, price: 10.5, bought: false }
+    ];
+
+    // СОСТОЯНИЕ ИГРЫ
+    let state = {
+      clubName: "FC Phoenix",
+      shape: "shape-shield",
+      pattern: "gradient",
+      color1: "#0055ff",
+      color2: "#001a4d",
+      icon: "fa-shield-cat",
+      bannerStyle: "banner-center",
+
+      // Цвета и паттерн формы
+      kitColor1: "#0055ff",
+      kitColor2: "#ffffff",
+      kitPattern: "stripes",
+
+      budget: 10.0, // СТРОГО 10 МИЛЛИОНОВ
+      currentTour: 1,
+      season: 1,
+      totalTours: 10,
+      stadiumLvl: 1,
+      stadiumCap: 10000,
+      formation: "433",
+      lang: "ru",
+      theme: "dark",
+
+      starters: JSON.parse(JSON.stringify(defaultStarters)),
+      bench: [],
+      market: JSON.parse(JSON.stringify(marketSeed))
+    };
+
+    if (localStorage.getItem('clubBossV4Save')) {
+      try { state = JSON.parse(localStorage.getItem('clubBossV4Save')); } catch(e) {}
+    }
+
+    function save() { localStorage.setItem('clubBossV4Save', JSON.stringify(state)); }
+
+    const dictionary = {
+      ru: {
+        mTitle: "Редактор Клуба, Герба и Формы",
+        mSub: "Настройте цвета герба, клубную форму и название команды.",
+        lblKitStyle: "Стиль футболки:",
+        lblKitCol1: "Основной цвет формы (Цвет 1):",
+        lblKitCol2: "Второй цвет формы (Полосы / Детали):",
+        lblShape: "Форма щита герба:",
+        lblIcon: "Символ команды на гербе:",
+        btnApplyClub: "Сохранить клуб",
+        tabMatch: "Матч-Центр",
+        tabTactics: "Состав и Форма (11)",
+        tabMarket: "Трансферный Рынок",
+        tabStadium: "Стадион",
+        btnKickoff: "СЫГРАТЬ МАТЧ",
+        liveTitle: "ОНЛАЙН РЕПОРТАЖ МАТЧА",
+        matchIntro: "Команды выходят на поле. Результат зависит от рейтинга состава (OVR)!",
+        tacticsForm: "Схема игры",
+        start11: "Стартовый состав (11 игроков):",
+        benchTitle: "Скамейка запасных:",
+        thName: "Игрок",
+        thPos: "Поз",
+        thAction: "Действие",
+        stadSub: "Расширяйте арену, чтобы получать стабильный доход от билетов за каждый тур.",
+        stLvl: "Уровень трибун:",
+        stCap: "Вместимость:",
+        stIncome: "Сборы с матча:",
+        btnUpStad: "Улучшить ($5.0M)",
+        swapTitle: "Сделать замену"
+      },
+      en: {
+        mTitle: "Club, Crest & Kit Editor",
+        mSub: "Configure your team crest, kit jersey styles, and club branding.",
+        lblKitStyle: "Jersey Pattern Style:",
+        lblKitCol1: "Kit Primary Color (Color 1):",
+        lblKitCol2: "Kit Secondary Color (Stripes / Accents):",
+        lblShape: "Shield Shape:",
+        lblIcon: "Emblem Icon:",
+        btnApplyClub: "Save Club Setup",
+        tabMatch: "Match Center",
+        tabTactics: "Starting 11 & Kit",
+        tabMarket: "Transfer Market",
+        tabStadium: "Stadium",
+        btnKickoff: "PLAY MATCH",
+        liveTitle: "MATCH LIVE REPORT",
+        matchIntro: "Teams take the pitch. Match outcome heavily depends on squad OVR!",
+        tacticsForm: "Tactical Formation",
+        start11: "Starting 11 Players:",
+        benchTitle: "Substitutes Bench:",
+        thName: "Player",
+        thPos: "Pos",
+        thAction: "Action",
+        stadSub: "Expand seating capacity to collect higher matchday ticketing receipts.",
+        stLvl: "Stand Level:",
+        stCap: "Capacity:",
+        stIncome: "Match Income:",
+        btnUpStad: "Upgrade ($5.0M)",
+        swapTitle: "Make Substitution"
+      }
+    };
+
+    // ГЕНЕРАТОР ФОНА ФОРМЫ
+    function generateJerseyBackground(pattern, col1, col2) {
+      if (pattern === 'stripes') return `repeating-linear-gradient(90deg, ${col1}, ${col1} 7px, ${col2} 7px, ${col2} 14px)`;
+      if (pattern === 'hoops') return `repeating-linear-gradient(180deg, ${col1}, ${col1} 7px, ${col2} 7px, ${col2} 14px)`;
+      if (pattern === 'half') return `linear-gradient(90deg, ${col1} 50%, ${col2} 50%)`;
+      return col1;
+    }
+
+    function renderKitColorPalettes() {
+      const k1 = document.getElementById('kitColor1Container');
+      const k2 = document.getElementById('kitColor2Container');
+      k1.innerHTML = ''; k2.innerHTML = '';
+
+      palette.forEach(color => {
+        const d1 = document.createElement('div');
+        d1.className = `color-dot ${state.kitColor1 === color ? 'active' : ''}`;
+        d1.style.background = color;
+        d1.onclick = () => { state.kitColor1 = color; renderKitColorPalettes(); updateVisualsPreview(); };
+        k1.appendChild(d1);
+
+        const d2 = document.createElement('div');
+        d2.className = `color-dot ${state.kitColor2 === color ? 'active' : ''}`;
+        d2.style.background = color;
+        d2.onclick = () => { state.kitColor2 = color; renderKitColorPalettes(); updateVisualsPreview(); };
+        k2.appendChild(d2);
+      });
+    }
+
+    function setKitPattern(p) { state.kitPattern = p; updateVisualsPreview(); }
+    function setCrestShape(s) { state.shape = s; updateVisualsPreview(); }
+    function setCrestIcon(i) { state.icon = i; updateVisualsPreview(); }
+
+    function updateVisualsPreview() {
+      const name = document.getElementById('clubInput').value.trim() || "FC CLUB";
+      const bg = `linear-gradient(135deg, ${state.kitColor1}, ${state.kitColor2})`;
+
+      // Превью герба
+      const pWrap = document.getElementById('creatorPreviewCrest');
+      const pCanvas = document.getElementById('previewCanvas');
+      const pIcon = document.getElementById('previewIcon');
+      const pBanner = document.getElementById('previewBanner');
+
+      pWrap.className = `crest-wrapper ${state.shape}`;
+      pCanvas.style.background = bg;
+      pIcon.className = `fa-solid ${state.icon} crest-icon-layer`;
+      pBanner.textContent = name;
+
+      // Превью формы
+      const j = document.getElementById('creatorPreviewJersey');
+      j.style.background = generateJerseyBackground(state.kitPattern, state.kitColor1, state.kitColor2);
+    }
+
+    function applyVisualsToUI() {
+      const bg = `linear-gradient(135deg, ${state.kitColor1}, ${state.kitColor2})`;
+      const jerseyBg = generateJerseyBackground(state.kitPattern, state.kitColor1, state.kitColor2);
+
+      // Шапка
+      document.getElementById('navCrest').className = `crest-wrapper ${state.shape}`;
+      document.getElementById('navCanvas').style.background = bg;
+      document.getElementById('navIcon').className = `fa-solid ${state.icon} crest-icon-layer`;
+      document.getElementById('navBanner').textContent = state.clubName;
+      document.getElementById('navClubName').textContent = state.clubName.toUpperCase();
+
+      // Матч-центр
+      document.getElementById('matchCrest').className = `crest-wrapper ${state.shape}`;
+      document.getElementById('matchCanvas').style.background = bg;
+      document.getElementById('matchIcon').className = `fa-solid ${state.icon} crest-icon-layer`;
+      document.getElementById('matchBanner').textContent = state.clubName;
+      document.getElementById('myMatchName').textContent = state.clubName.toUpperCase();
+      document.getElementById('stadiumHeading').textContent = `${state.clubName} Arena`;
+
+      // Применение формы к игрокам на поле
+      for (let i = 1; i <= 11; i++) {
+        const jEl = document.getElementById(`pJersey${i}`);
+        if (jEl) {
+          // Вратарь выделяется (желто-черная форма вратаря), полевые - в клубной
+          jEl.style.background = i === 1 
+            ? 'linear-gradient(135deg, #ffc400, #ff8800)' 
+            : jerseyBg;
+        }
+      }
+    }
+
+    function openClubModal() { document.getElementById('clubModal').style.display = 'flex'; }
+    function saveClubSettings() {
+      const n = document.getElementById('clubInput').value.trim();
+      if (n) state.clubName = n;
+      document.getElementById('clubModal').style.display = 'none';
+      save();
+      applyVisualsToUI();
+    }
+
+    function getTeamOvr() {
+      const sum = state.starters.reduce((acc, p) => acc + p.ovr, 0);
+      return Math.round(sum / 11);
+    }
+
+    function updateStatsHeader() {
+      const ovr = getTeamOvr();
+      document.getElementById('statBudget').textContent = `$${state.budget.toFixed(1)}M`;
+      document.getElementById('statOvr').textContent = `${ovr} OVR`;
+      document.getElementById('myMatchOvrLabel').textContent = `${ovr} OVR`;
+    }
+
+    // ТРАНСФЕРНОЕ ОКНО
+    function getTransferStatus() {
+      const t = state.currentTour;
+      if (t >= 1 && t <= 3) return { open: true, titleRu: "ЛЕТНЕЕ ТРАНСФЕРНОЕ ОКНО: ОТКРЫТО", titleEn: "SUMMER TRANSFER WINDOW: OPEN", left: 4 - t };
+      if (t >= 4 && t <= 6) return { open: false, titleRu: "ТРАНСФЕРНОЕ ОКНО: ЗАКРЫТО", titleEn: "TRANSFER WINDOW: CLOSED", nextIn: 7 - t };
+      if (t >= 7 && t <= 8) return { open: true, titleRu: "ЗИМНЕЕ ТРАНСФЕРНОЕ ОКНО: ОТКРЫТО", titleEn: "WINTER TRANSFER WINDOW: OPEN", left: 9 - t };
+      return { open: false, titleRu: "ОКНО ЗАКРЫТО (ФИНИШ СЕЗОНА)", titleEn: "WINDOW CLOSED (SEASON FINALE)", nextIn: 11 - t };
+    }
+
+    function renderMarket() {
+      const status = getTransferStatus();
+      const box = document.getElementById('marketBoxVisual');
+      const heading = document.getElementById('marketWindowHeading');
+      const sub = document.getElementById('marketWindowSub');
+      const leftBadge = document.getElementById('marketMatchesLeft');
+      const miniStatus = document.getElementById('windowStatusMini');
+
+      if (status.open) {
+        box.className = 'market-status-box market-status-open';
+        heading.textContent = state.lang === 'ru' ? status.titleRu : status.titleEn;
+        sub.textContent = state.lang === 'ru' ? `До закрытия осталось матчей: ${status.left}. Поторопитесь подписать новичков!` : `Matches left until closure: ${status.left}. Sign targets now!`;
+        leftBadge.textContent = `${status.left} ${state.lang === 'ru' ? 'МАТЧА' : 'MATCHES'}`;
+        miniStatus.textContent = state.lang === 'ru' ? `Окно открыто (${status.left} матча)` : `Window open (${status.left} fixtures)`;
+        miniStatus.style.color = "var(--green)";
+      } else {
+        box.className = 'market-status-box market-status-closed';
+        heading.textContent = state.lang === 'ru' ? status.titleRu : status.titleEn;
+        sub.textContent = state.lang === 'ru' ? `Сделки приостановлены. Откроется через ${status.nextIn} тур(-а)!` : `Transfers locked. Re-opens in ${status.nextIn} tour(s)!`;
+        leftBadge.textContent = state.lang === 'ru' ? 'ЗАКРЫТО' : 'CLOSED';
+        miniStatus.textContent = state.lang === 'ru' ? `Окно закрыто (еще ${status.nextIn} т.)` : `Window closed (${status.nextIn} t. left)`;
+        miniStatus.style.color = "var(--red)";
+      }
+
+      const list = document.getElementById('marketCardsList');
+      list.innerHTML = '';
+      state.market.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'market-card';
+        const name = state.lang === 'ru' ? p.nameRu : p.nameEn;
+        card.innerHTML = `
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span class="ovr-pill">${p.ovr}</span>
+              <span class="pos-pill">${p.pos}</span>
+            </div>
+            <h4 style="font-size: 1.1rem; margin-bottom: 4px;">${name}</h4>
+            <div style="font-size: 0.95rem; color: var(--gold); font-weight: 800; margin-bottom: 1rem;">$${p.price.toFixed(1)}M</div>
+          </div>
+          <button class="btn-action" style="padding: 10px; font-size: 0.85rem;" 
+            ${p.bought || !status.open ? 'disabled' : ''} 
+            onclick="buyPlayer(${p.id})">
+            ${p.bought ? (state.lang === 'ru' ? 'В клубе' : 'Signed') : (!status.open ? (state.lang === 'ru' ? 'Окно закрыто' : 'Locked') : (state.lang === 'ru' ? 'Купить' : 'Sign'))}
+          </button>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function buyPlayer(id) {
+      const p = state.market.find(x => x.id === id);
+      if (p && !p.bought) {
+        if (state.budget >= p.price) {
+          state.budget -= p.price;
+          p.bought = true;
+          state.bench.push({
+            id: p.id,
+            nameRu: p.nameRu,
+            nameEn: p.nameEn,
+            pos: p.pos,
+            ovr: p.ovr
+          });
+          save();
+          renderMarket();
+          renderSquadTables();
+          updateStatsHeader();
+          const name = state.lang === 'ru' ? p.nameRu : p.nameEn;
+          alert(`${name} ${state.lang === 'ru' ? 'перешёл в клуб и доступен для замены!' : 'joined the squad bench!'}`);
+        } else {
+          alert(state.lang === 'ru' ? 'Недостаточно бюджета!' : 'Insufficient club budget!');
+        }
+      }
+    }
+
+    // ТАКТИКА И РАССТАНОВКА 11 ИГРОКОВ В ФОРМЕ
+    function setFormation(f) {
+      state.formation = f;
+      document.querySelectorAll('.tactics-layout .chip-choice').forEach(b => b.classList.remove('active'));
+      event?.currentTarget?.classList?.add('active');
+
+      const formations = {
+        '433': [
+          { t: 90, l: 50 },
+          { t: 72, l: 85 }, { t: 74, l: 62 }, { t: 74, l: 38 }, { t: 72, l: 15 },
+          { t: 54, l: 50 }, { t: 44, l: 70 }, { t: 44, l: 30 },
+          { t: 20, l: 82 }, { t: 16, l: 50 }, { t: 20, l: 18 }
+        ],
+        '442': [
+          { t: 90, l: 50 },
+          { t: 72, l: 85 }, { t: 74, l: 62 }, { t: 74, l: 38 }, { t: 72, l: 15 },
+          { t: 48, l: 85 }, { t: 48, l: 62 }, { t: 48, l: 38 }, { t: 48, l: 15 },
+          { t: 18, l: 62 }, { t: 18, l: 38 }
+        ],
+        '352': [
+          { t: 90, l: 50 },
+          { t: 74, l: 75 }, { t: 76, l: 50 }, { t: 74, l: 25 },
+          { t: 50, l: 88 }, { t: 52, l: 64 }, { t: 38, l: 50 }, { t: 52, l: 36 }, { t: 50, l: 12 },
+          { t: 18, l: 62 }, { t: 18, l: 38 }
+        ]
+      };
+
+      const coords = formations[f] || formations['433'];
+      for (let i = 1; i <= 11; i++) {
+        const node = document.getElementById(`pitchNode${i}`);
+        if (node && coords[i - 1]) {
+          node.style.top = `${coords[i - 1].t}%`;
+          node.style.left = `${coords[i - 1].l}%`;
+          const p = state.starters[i - 1];
+          // Обновляем номер на форме
+          node.querySelector('.jersey-number').textContent = p.num;
+          node.querySelector('.player-tag').textContent = state.lang === 'ru' 
+            ? p.nameRu.split(' ')[1] || p.nameRu 
+            : p.nameEn.split(' ')[1] || p.nameEn;
+        }
+      }
+      applyVisualsToUI();
+      save();
+    }
+
+    function renderSquadTables() {
+      const sBody = document.getElementById('start11Tbody');
+      sBody.innerHTML = '';
+      state.starters.forEach((p, idx) => {
+        const tr = document.createElement('tr');
+        const name = state.lang === 'ru' ? p.nameRu : p.nameEn;
+        tr.innerHTML = `
+          <td><strong>${p.num}</strong></td>
+          <td>${name}</td>
+          <td><span class="pos-pill">${p.pos}</span></td>
+          <td style="color:var(--gold); font-weight:800;">${p.ovr}</td>
+          <td>
+            <button class="swap-btn" onclick="openSwapDialog(${idx})">${state.lang === 'ru' ? 'Заменить' : 'Swap'}</button>
+          </td>
+        `;
+        sBody.appendChild(tr);
+      });
+
+      const bBody = document.getElementById('benchTbody');
+      bBody.innerHTML = '';
+      if (state.bench.length === 0) {
+        bBody.innerHTML = `<tr><td colspan="4" style="color:var(--text-muted); text-align:center;">${state.lang === 'ru' ? 'Купите игроков на рынке, чтобы делать замены' : 'Sign targets from market to populate bench'}</td></tr>`;
+      } else {
+        state.bench.forEach(p => {
+          const tr = document.createElement('tr');
+          const name = state.lang === 'ru' ? p.nameRu : p.nameEn;
+          tr.innerHTML = `
+            <td>${name}</td>
+            <td><span class="pos-pill">${p.pos}</span></td>
+            <td style="color:var(--gold); font-weight:800;">${p.ovr}</td>
+            <td style="color:var(--cyan); font-weight:700;">${state.lang === 'ru' ? 'В резерве' : 'Bench'}</td>
+          `;
+          bBody.appendChild(tr);
+        });
+      }
+    }
+
+    function openSwapDialog(starterIdx) {
+      if (state.bench.length === 0) {
+        alert(state.lang === 'ru' ? 'У вас нет игроков на скамейке! Сначала купите футболиста.' : 'No bench players available! Sign players first.');
+        return;
+      }
+      const starter = state.starters[starterIdx];
+      const starterName = state.lang === 'ru' ? starter.nameRu : starter.nameEn;
+      document.getElementById('swapTargetName').textContent = `${state.lang === 'ru' ? 'Кого меняем' : 'Replacing'}: [№${starter.num}] ${starterName} (${starter.pos}, OVR ${starter.ovr})`;
+
+      const list = document.getElementById('swapCandidateList');
+      list.innerHTML = '';
+
+      state.bench.forEach((bp, bIdx) => {
+        const item = document.createElement('div');
+        item.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:10px; border-radius:6px; cursor:pointer;";
+        const bName = state.lang === 'ru' ? bp.nameRu : bp.nameEn;
+        item.innerHTML = `
+          <div><strong>${bName}</strong> <span class="pos-pill">${bp.pos}</span></div>
+          <div><span style="color:var(--gold); font-weight:800; margin-right:10px;">${bp.ovr} OVR</span><button class="swap-btn">${state.lang === 'ru' ? 'Выпустить' : 'Sub in'}</button></div>
+        `;
+        item.onclick = () => executeSwap(starterIdx, bIdx);
+        list.appendChild(item);
+      });
+
+      document.getElementById('swapModal').style.display = 'flex';
+    }
+
+    function executeSwap(sIdx, bIdx) {
+      const starter = state.starters[sIdx];
+      const sub = state.bench[bIdx];
+
+      state.starters[sIdx] = {
+        id: sub.id,
+        num: starter.num,
+        nameRu: sub.nameRu,
+        nameEn: sub.nameEn,
+        pos: sub.pos,
+        ovr: sub.ovr
+      };
+
+      state.bench[bIdx] = {
+        id: starter.id,
+        nameRu: starter.nameRu,
+        nameEn: starter.nameEn,
+        pos: starter.pos,
+        ovr: starter.ovr
+      };
+
+      closeSwapModal();
+      save();
+      renderSquadTables();
+      setFormation(state.formation);
+      updateStatsHeader();
+    }
+    function closeSwapModal() { document.getElementById('swapModal').style.display = 'none'; }
+
+    // ===================================================================
+    // ДЕТАЛЬНЫЙ РЕПОРТАЖ МАТЧА С СЕЙВАМИ, ГОЛАМИ И ПАСАМИ
+    // ===================================================================
+    let matchInterval = null;
+    function runSimulatedMatch() {
+      const btn = document.getElementById('startMatchBtn');
+      btn.disabled = true;
+
+      const myOvr = getTeamOvr();
+      const rivalBaseOvr = 48 + state.currentTour * 2; 
+      const rivalOvr = rivalBaseOvr + (Math.floor(Math.random() * 5) - 2);
+      document.getElementById('rivalOvrLabel').textContent = `${rivalOvr} OVR`;
+
+      let minute = 0;
+      let myScore = 0;
+      let rivalScore = 0;
+
+      const timerEl = document.getElementById('matchClock');
+      const scoreEl = document.getElementById('scoreDisplay');
+      const feed = document.getElementById('matchCommentary');
+      const homeScorers = document.getElementById('homeScorers');
+      const awayScorers = document.getElementById('awayScorers');
+
+      feed.innerHTML = '';
+      homeScorers.innerHTML = '';
+      awayScorers.innerHTML = '';
+
+      function logLine(txt, type = 'normal') {
+        const row = document.createElement('div');
+        row.className = `comment-item ${type}`;
+        row.textContent = `${minute}' - ${txt}`;
+        feed.prepend(row);
+      }
+
+      logLine(state.lang === 'ru' ? 'Судья даёт стартовый свисток к началу матча!' : 'Referee signals kickoff!');
+
+      const diff = myOvr - rivalOvr;
+      const myGoalDominance = 1 / (1 + Math.pow(10, -diff / 14));
+
+      matchInterval = setInterval(() => {
+        minute += 10;
+        timerEl.textContent = `${minute}'`;
+
+        const eventRoll = Math.random();
+
+        // 1. ГОЛЕВОЙ МОМЕНТ
+        if (eventRoll < 0.35) {
+          if (Math.random() < myGoalDominance) {
+            // ГОЛ НАШЕЙ КОМАНДЫ
+            myScore++;
+            scoreEl.textContent = `${myScore} : ${rivalScore}`;
+            
+            // Выбираем форварда и полузащитника для паса
+            const scorer = state.starters[Math.floor(Math.random() * 3) + 8]; // FWD
+            const assister = state.starters[Math.floor(Math.random() * 3) + 5]; // MID
+
+            const sName = state.lang === 'ru' ? scorer.nameRu : scorer.nameEn;
+            const aName = state.lang === 'ru' ? assister.nameRu : assister.nameEn;
+
+            logLine(state.lang === 'ru' 
+              ? `⚽ ГОЛ! [№${scorer.num}] ${sName} замыкает прострел [№${assister.num}] ${aName} точно в сетку!` 
+              : `⚽ GOAL! [№${scorer.num}] ${sName} taps home a brilliant assist from [№${assister.num}] ${aName}!`, 'goal');
+
+            const gTag = document.createElement('div');
+            gTag.textContent = `⚽ ${sName} ${minute}'`;
+            homeScorers.appendChild(gTag);
+          } else {
+            // ГОЛ СОПЕРНИКА
+            rivalScore++;
+            scoreEl.textContent = `${myScore} : ${rivalScore}`;
+            const rScorer = rivalSquad[3];
+            const rName = state.lang === 'ru' ? rScorer.nameRu : rScorer.nameEn;
+
+            logLine(state.lang === 'ru' 
+              ? `⚽ ГОЛ СОПЕРНИКА! [№${rScorer.num}] ${rName} прорывает оборону и забивает гол.` 
+              : `⚽ RIVAL GOAL! [№${rScorer.num}] ${rName} beats our defense and scores.`, 'goal');
+
+            const gTag = document.createElement('div');
+            gTag.textContent = `⚽ ${rName} ${minute}'`;
+            awayScorers.appendChild(gTag);
+          }
+        } 
+        // 2. ВРАТАРСКИЙ СЕЙВ
+        else if (eventRoll >= 0.35 && eventRoll < 0.58) {
+          if (Math.random() < 0.5) {
+            // Наш вратарь сейвит
+            const gk = state.starters[0];
+            const gkName = state.lang === 'ru' ? gk.nameRu : gk.nameEn;
+            const oppAttacker = rivalSquad[3];
+            const oppName = state.lang === 'ru' ? oppAttacker.nameRu : oppAttacker.nameEn;
+
+            logLine(state.lang === 'ru' 
+              ? `🧤 БЛЕСТЯЩИЙ СЕЙВ! Наш вратарь [№${gk.num}] ${gkName} тащит коварный удар от [№${oppAttacker.num}] ${oppName}!` 
+              : `🧤 SENSATIONAL SAVE! Our keeper [№${gk.num}] ${gkName} denies [№${oppAttacker.num}] ${oppName}!`, 'save');
+          } else {
+            // Вратарь соперника спасает
+            const rGk = rivalSquad[0];
+            const rGkName = state.lang === 'ru' ? rGk.nameRu : rGk.nameEn;
+            const shooter = state.starters[Math.floor(Math.random() * 3) + 8];
+            const shName = state.lang === 'ru' ? shooter.nameRu : shooter.nameEn;
+
+            logLine(state.lang === 'ru' 
+              ? `🧤 СЕЙВ! Вратарь соперника [№${rGk.num}] ${rGkName} парирует плотный удар [№${shooter.num}] ${shName}.` 
+              : `🧤 SAVE! Opposing goalie [№${rGk.num}] ${rGkName} parries a shot from [№${shooter.num}] ${shName}.`, 'save');
+          }
+        } 
+        // 3. ОТБОР ИЛИ БЛОК ЗАЩИТНИКА
+        else if (eventRoll >= 0.58 && eventRoll < 0.78) {
+          const defender = state.starters[Math.floor(Math.random() * 4) + 1];
+          const defName = state.lang === 'ru' ? defender.nameRu : defender.nameEn;
+
+          logLine(state.lang === 'ru' 
+            ? `🛡️ ОТБОР! Защитник [№${defender.num}] ${defName} останавливает опасную атаку гостей чистым подкатом.` 
+            : `🛡️ TACKLE! Defender [№${defender.num}] ${defName} thwarts an attack with a textbook slide tackle.`, 'block');
+        } 
+        // 4. ПРОМАХ / УДАР МИМО
+        else {
+          const shooter = state.starters[Math.floor(Math.random() * 5) + 6];
+          const shName = state.lang === 'ru' ? shooter.nameRu : shooter.nameEn;
+          logLine(state.lang === 'ru' 
+            ? `💨 [№${shooter.num}] ${shName} наносит удар из-за штрафной, но мяч летит выше перекладины!` 
+            : `💨 [№${shooter.num}] ${shName} fires from distance, but the ball sails over the crossbar!`);
+        }
+
+        // КОНЕЦ МАТЧА
+        if (minute >= 90) {
+          clearInterval(matchInterval);
+          btn.disabled = false;
+          timerEl.textContent = 'ФИНАЛ';
+
+          const matchIncome = 0.6 + (state.stadiumLvl * 0.4);
+          let reward = myScore > rivalScore ? 3.0 : (myScore === rivalScore ? 1.2 : 0.4);
+          const totalEarned = matchIncome + reward;
+          state.budget += totalEarned;
+
+          logLine(`${state.lang === 'ru' ? 'Матч завершен! Доход за игру:' : 'Full time! Earnings:'} +$${totalEarned.toFixed(1)}M`, 'goal');
+
+          state.currentTour++;
+
+          // КОНЕЦ СЕЗОНА ПОСЛЕ 10 ТУРА
+          if (state.currentTour > state.totalTours) {
+            state.season++;
+            state.currentTour = 1;
+            const seasonPrize = 6.0;
+            state.budget += seasonPrize;
+            alert(state.lang === 'ru' 
+              ? `СЕЗОН ЗАВЕРШЕН! Призовые +$${seasonPrize}M! Стартует Сезон ${state.season}, летнее трансферное окно ВНОВЬ ОТКРЫТО!` 
+              : `SEASON COMPLETE! Received +$${seasonPrize}M! Season ${state.season} kicks off, summer window RE-OPENS!`);
+          }
+
+          document.getElementById('tourNumberLabel').textContent = state.lang === 'ru' 
+            ? `ТУР ${state.currentTour} ИЗ ${state.totalTours} (СЕЗОН ${state.season})` 
+            : `TOUR ${state.currentTour} OF ${state.totalTours} (SEASON ${state.season})`;
+
+          save();
+          updateStatsHeader();
+          renderMarket();
+        }
+      }, 350);
+    }
+
+    // СТАДИОН
+    function upgradeClubStadium() {
+      if (state.budget >= 5.0) {
+        state.budget -= 5.0;
+        state.stadiumLvl++;
+        state.stadiumCap += 6000;
+        save();
+        updateStadiumDisplay();
+        updateStatsHeader();
+        alert(state.lang === 'ru' ? 'Стадион модернизирован!' : 'Stadium upgraded!');
+      } else {
+        alert(state.lang === 'ru' ? 'Нужно $5.0M для апгрейда!' : '$5.0M needed!');
+      }
+    }
+
+    function updateStadiumDisplay() {
+      document.getElementById('stadLvl').textContent = `${state.stadiumLvl} LVL`;
+      document.getElementById('stadCap').textContent = `${state.stadiumCap.toLocaleString()} ${state.lang === 'ru' ? 'мест' : 'seats'}`;
+      document.getElementById('stadIncome').textContent = `+$${(0.6 + state.stadiumLvl * 0.4).toFixed(1)}M`;
+    }
+
+    function switchTab(tId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      document.getElementById(tId).classList.add('active');
+    }
+
+    // RU / EN
+    document.getElementById('langSwitch').addEventListener('click', () => {
+      state.lang = state.lang === 'ru' ? 'en' : 'ru';
+      document.getElementById('langSwitch').textContent = state.lang === 'ru' ? 'EN' : 'RU';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dictionary[state.lang][k]) el.textContent = dictionary[state.lang][k];
+      });
+
+      renderSquadTables();
+      setFormation(state.formation);
+      renderMarket();
+      updateStadiumDisplay();
+      save();
+    });
+
+    // Dark / Light
+    document.getElementById('themeSwitch').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      document.getElementById('themeSwitch').innerHTML = next === 'dark' ? '<i class="fa-solid fa-moon"></i>' : '<i class="fa-solid fa-sun"></i>';
+      state.theme = next;
+      save();
+    });
+
+    // СТАРТ
+    window.addEventListener('DOMContentLoaded', () => {
+      renderKitColorPalettes();
+
+      if (!localStorage.getItem('clubBossV4Save')) {
+        document.getElementById('clubModal').style.display = 'flex';
+      } else {
+        document.getElementById('clubModal').style.display = 'none';
+      }
+
+      updateVisualsPreview();
+      applyVisualsToUI();
+      renderSquadTables();
+      setFormation(state.formation);
+      renderMarket();
+      updateStadiumDisplay();
+      updateStatsHeader();
+
+      document.getElementById('tourNumberLabel').textContent = state.lang === 'ru' 
+        ? `ТУР ${state.currentTour} ИЗ ${state.totalTours} (СЕЗОН ${state.season})` 
+        : `TOUR ${state.currentTour} OF ${state.totalTours} (SEASON ${state.season})`;
+    });
+  </script>
+</body>
+</html>
